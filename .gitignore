@@ -1,0 +1,5 @@
+# Ceremony data files are far too large for git: they are stored elsewhere
+# and only their hashes are recorded here.
+*.ptau
+challenge_*
+response_*
