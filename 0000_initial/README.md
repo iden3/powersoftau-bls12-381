@@ -31,6 +31,8 @@ snarkjs powersoftau new bls12-381 28 pot28_bls12381_0000.ptau -v
   first contribution is built on. It depends only on the curve and the power, and it is
   the BLAKE2b-512 of the file that
   `snarkjs powersoftau export challenge pot28_bls12381_0000.ptau challenge_0001` writes.
+  The first contribution, if it is made with ptau-native, prints it as its *Current
+  Challenge Hash*.
 
 ## File
 
