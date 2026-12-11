@@ -101,7 +101,7 @@ In the commands below, `NNNN` is the number of the last contribution in the
 
   | | Option 1: snarkjs | Option 2: ptau-native |
   |-|-|-|
-  | Runs on | any machine that runs Node.js | Linux x86-64, with or without an NVIDIA GPU |
+  | Runs on | any machine that runs Node.js | Linux x86-64, with or without an NVIDIA GPU; macOS, on the CPU |
   | Time of the contribution | from half a day to several days | 11 minutes with a GPU, about 3 hours without |
 
   The times of ptau-native were measured at the size of this ceremony on an Intel Core
@@ -146,6 +146,10 @@ It needs Linux on x86-64, Rust 1.85 or later (<https://rustup.rs>) and a C compi
 a GPU it also needs the CUDA toolkit (`nvcc` on the `PATH`) and 1.2 GB of free GPU memory.
 It has run on one GPU model only, an RTX 5090: if it does not build or does not run on
 yours, use it without the GPU.
+
+It also builds and runs on macOS, on the CPU, where it has been tried at a small power
+only. Its protections of the secret in memory exist on Linux only: on macOS it runs with
+the option `--allow-swap` ([step 3](#3-run-your-contribution)).
 
 ```bash
 git clone https://github.com/0xPolygonHermez/ptau-bls12-381-contribute.git
@@ -210,8 +214,15 @@ Without a GPU, leave `--gpu` out.
 the secret cannot be written to the swap space of the disk. If the shell refuses it
 (`cannot modify limit`), turn the swap off for the run instead: `sudo swapoff -a`, and
 `sudo swapon -a` afterwards. With neither, on a machine with swap space, the program stops
-before it asks for the random text and says why. Do not pass `--allow-swap` in the
-ceremony.
+before it asks for the random text and says why. On Linux, do not pass `--allow-swap` in
+the ceremony.
+
+On macOS the command has no `ulimit` and no `--gpu`, and it needs `--allow-swap`:
+
+```bash
+time ./ptau-bls12-381-contribute/target/release/ptau-native powersoftau contribute pot28_bls12381_NNNN.ptau pot28_bls12381_MMMM.ptau --name="yourname" --allow-swap -v 2>&1 | tee contribute_MMMM.log
+```
+
 
 With either program:
 
@@ -230,8 +241,9 @@ With either program:
 - Do not pass the random text with the `-e` option: it would stay in the history of your
   shell and be visible in the list of processes.
 - `-v` prints the progress, in lines that start with `[DEBUG]`.
-- `time` prints how long the command ran, in the line `real`, once it has finished. Write
-  it down for your attestation: neither program prints it.
+- `time` prints how long the command ran, in the line `real` (in zsh, the figure before
+  `total`), once it has finished. Write it down for your attestation: neither program
+  prints it.
 
 While it runs, try your best to keep the machine away from surveillance and tampering.
 
