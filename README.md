@@ -39,7 +39,7 @@ _Contents:_
 |-|-|
 | Curve | BLS12-381 |
 | Power | 28: 2^29 − 1 powers of tau in G1 and 2^28 in G2 |
-| Software | [snarkjs](https://github.com/iden3/snarkjs) 0.8.0 or later |
+| Software | [snarkjs](https://github.com/iden3/snarkjs) 0.8.0 or later. A contribution can also be made with [ptau-native](https://github.com/0xPolygonHermez/ptau-bls12-381-contribute), which writes the same file |
 | File format | `.ptau`, the powers of tau format of snarkjs |
 | Size of each file | 154.6 GB |
 | Hashes | BLAKE2b-512, the hash that `b2sum` calculates |
@@ -94,44 +94,78 @@ In the commands below, `NNNN` is the number of the last contribution in the
   slot, the coordinator gives you the instructions to download the file and to upload
   your result.
 - **Disk:** 320 GB free. The file you download and the file you produce are 154.6 GB each.
-- **Time:** several days of uninterrupted computing. The contribution takes about 4 days on
-  a laptop with 12 cores (Apple M2 Max), a figure extrapolated from runs at smaller powers.
-  The time is spent in the arithmetic of the curve, which uses all the cores, so a server
-  with more cores should be faster in proportion.
+- **A program for the contribution.** There are two, and you choose one in
+  [step 1](#1-install-the-program). Both write the same new file, with the same hashes:
+
+  | | Option 1: snarkjs | Option 2: ptau-native |
+  |-|-|-|
+  | Runs on | any machine that runs Node.js | Linux x86-64, with or without an NVIDIA GPU |
+  | Time of the contribution | from half a day to several days | 11 minutes with a GPU, about 3 hours without |
+
+  The times of ptau-native were measured at the size of this ceremony on an Intel Core
+  i9-14900K with an RTX 5090 ([details](./COORDINATOR.md#reference-timings)). The time of
+  snarkjs is an estimate: about 13 hours on that machine, several days on a laptop.
 - **Memory:** 16 GB or more. The file is processed in blocks of points: it is never
   loaded in memory as a whole.
-- **Node.js:** an LTS version that is still supported (v22, v24 or v26).
 - **A terminal that survives a disconnection:** run everything inside `tmux` or `screen`.
 
 Any machine will do, and your own hardware is better than a rented one. What matters is
 that the secret of your contribution, the *toxic waste*, does not leave the machine and is
-destroyed at the end. It only exists in the memory of the process while it runs: snarkjs
-never displays it and never writes it to disk.
+destroyed at the end. It only exists in the memory of the process, and of the GPU if you
+use one, while it runs: neither program displays it or writes it to disk.
 
-### 1. Install snarkjs
+### 1. Install the program
 
-Use snarkjs **0.8.0 or later**.
+Install one of the two. ptau-native is much faster, with a GPU and on the CPU alone
+([times](#what-you-need)). Every other step is the same whichever you choose, except the
+command of [step 3](#3-run-your-contribution).
+
+#### Option 1: snarkjs
+
+It needs Node.js, an LTS version that is still supported (v22, v24 or v26). Use snarkjs
+**0.8.0 or later**.
 
 ```bash
 npm install -g snarkjs@latest
 snarkjs --version | head -1
 ```
 
-If that prints a version lower than 0.8.0, the release is not in npm yet. Build it from
-its branch instead, and use `node /path/to/snarkjs/build/cli.cjs` wherever the commands
-below say `snarkjs`:
+It must print 0.8.0 or a later version. **Do not use snarkjs 0.7.6.** In a ceremony of
+this size it stores a wrong response hash in the file.
+
+#### Option 2: ptau-native
+
+[ptau-native](https://github.com/0xPolygonHermez/ptau-bls12-381-contribute) is a native program for the
+contribution, on the CPU or on an NVIDIA GPU. With the same randomness it writes the same
+file as snarkjs, byte for byte. It is a first version and it has not been audited by a
+third party; like every contribution, yours is verified by the coordinator with snarkjs.
+
+It needs Linux on x86-64, Rust 1.85 or later (<https://rustup.rs>) and a C compiler. To use
+a GPU it also needs the CUDA toolkit (`nvcc` on the `PATH`) and 1.2 GB of free GPU memory.
+It has run on one GPU model only, an RTX 5090: if it does not build or does not run on
+yours, use it without the GPU.
 
 ```bash
-git clone https://github.com/iden3/snarkjs.git
-cd snarkjs
-git checkout release/0.8.0
+git clone https://github.com/0xPolygonHermez/ptau-bls12-381-contribute.git
+cd ptau-bls12-381-contribute
+git checkout -q v0.1.0    # the version this ceremony uses
 git rev-parse HEAD        # write it down for your attestation
-npm ci
-cd ..
 ```
 
-**Do not use snarkjs 0.7.6.** In a ceremony of this size it stores a wrong response hash
-in the file.
+Then one of these two commands. With an NVIDIA GPU:
+
+```bash
+cargo build --release --features gpu
+```
+
+Without a GPU:
+
+```bash
+cargo build --release
+```
+
+Go back to the folder where the ceremony file will be (`cd ..`). The program is
+`./ptau-bls12-381-contribute/target/release/ptau-native`.
 
 ### 2. Download the latest file
 
@@ -153,9 +187,31 @@ it in a few minutes. See [0000_initial](./0000_initial/README.md).
 
 ### 3. Run your contribution
 
+One command, with the program you installed in step 1.
+
+With snarkjs (option 1):
+
 ```bash
-snarkjs powersoftau contribute pot28_bls12381_NNNN.ptau pot28_bls12381_MMMM.ptau --name="yourname" -v 2>&1 | tee contribute_MMMM.log
+time snarkjs powersoftau contribute pot28_bls12381_NNNN.ptau pot28_bls12381_MMMM.ptau --name="yourname" -v 2>&1 | tee contribute_MMMM.log
 ```
+
+With ptau-native (option 2):
+
+```bash
+ulimit -l unlimited
+time ./ptau-bls12-381-contribute/target/release/ptau-native powersoftau contribute pot28_bls12381_NNNN.ptau pot28_bls12381_MMMM.ptau --name="yourname" --gpu -v 2>&1 | tee contribute_MMMM.log
+```
+
+Without a GPU, leave `--gpu` out.
+
+`ulimit -l unlimited` is recommended: it lets the program lock its memory in RAM, so that
+the secret cannot be written to the swap space of the disk. If the shell refuses it
+(`cannot modify limit`), turn the swap off for the run instead: `sudo swapoff -a`, and
+`sudo swapon -a` afterwards. With neither, on a machine with swap space, the program stops
+before it asks for the random text and says why. Do not pass `--allow-swap` in the
+ceremony.
+
+With either program:
 
 - `--name` is the name shown next to your contribution whenever someone verifies the
   file. Use letters, digits, `-` and `_` only.
@@ -166,15 +222,22 @@ snarkjs powersoftau contribute pot28_bls12381_NNNN.ptau pot28_bls12381_MMMM.ptau
   ```
 
   Type something long and hard to reproduce, and press Enter. See the
-  [examples of entropy sources](#examples-of-entropy-sources). snarkjs mixes what you type
-  with random bytes from the operating system, and the text is not written to the log.
+  [examples of entropy sources](#examples-of-entropy-sources). The program mixes what you
+  type with random bytes from the operating system, and the text is not written to the
+  log.
 - Do not pass the random text with the `-e` option: it would stay in the history of your
   shell and be visible in the list of processes.
+- `-v` prints the progress, in lines that start with `[DEBUG]`.
+- `time` prints how long the command ran, in the line `real`, once it has finished. Write
+  it down for your attestation: neither program prints it.
 
 While it runs, try your best to keep the machine away from surveillance and tampering.
 
-When it finishes, the last lines are the two hashes of your contribution. They look like
-this, with other values:
+If the command is interrupted, run it again. ptau-native leaves a file
+`pot28_bls12381_MMMM.ptau.partial` behind when its process is killed: delete it first.
+
+When it finishes, the last lines are the two hashes of your contribution. With snarkjs
+they look like this, with other values:
 
 ```
 [INFO]  snarkJS: Contribution Response Hash imported:
@@ -188,6 +251,12 @@ this, with other values:
                 7bef02b5 110a300c 747accc6 b08b60be
                 e7edc124 613b8485 d53f6c8a fb8b141f
 ```
+
+ptau-native prints the same lines under its own name, `[INFO]  ptau-native:`. Before them
+it prints the `Current Challenge Hash`, the state of the ceremony that you built on: check
+that it is the *Next Challenge Hash* of contribution `NNNN` in the folder of that
+contribution (for contribution 0001, the *First Contribution Hash* of the
+[initial file](./0000_initial/README.md)).
 
 - The **Contribution Response Hash** identifies your contribution. Anyone who verifies a
   later file of the ceremony will see it listed, with your name.
@@ -204,7 +273,7 @@ b2sum pot28_bls12381_MMMM.ptau
 
 Copy [attestation_template.md](./attestation_template.md) to
 `MMMM_yourname_attestation.md` and fill it in: the hashes of the two files, the two hashes
-of your contribution, the machine and the software you used, your sources of entropy, and
+of your contribution, the machine and the program you used, your sources of entropy, and
 what you did to protect and destroy the secret.
 
 Sign it with a key that is publicly associated with you, so that others can tell that the
@@ -229,8 +298,9 @@ You can contribute anonymously. In that case the attestation is not signed.
 
 ### 7. Destroy the secret
 
-When the command of step 3 finishes, nothing needs the secret any more. Shut the machine
-down or restart it, so that no trace of it remains in memory. Describe in your
+When the command of step 3 finishes, nothing needs the secret any more. The random text
+you typed is still on the screen: clear the terminal. Shut the machine down or restart
+it, so that no trace of the secret remains in memory. Describe in your
 attestation anything else you did, such as wiping or destroying the disk.
 
 Keep `pot28_bls12381_MMMM.ptau` until the coordinator confirms that it is verified, in
@@ -240,7 +310,9 @@ case the upload has to be repeated.
 
 Instead of the new `.ptau` file you can send a *response* file. It holds the same
 contribution with the points compressed, so the upload is 77.3 GB instead of 154.6 GB.
-It needs more disk (390 GB), because the *challenge* file has to be written first.
+It needs more disk (390 GB), because the *challenge* file has to be written first, and
+snarkjs for the first command. The coordinator then needs about 4 more hours to build the
+`.ptau` file from your response.
 
 ```bash
 snarkjs powersoftau export challenge pot28_bls12381_NNNN.ptau challenge_MMMM
@@ -249,7 +321,12 @@ b2sum challenge_MMMM response_MMMM_yourname
 ```
 
 The second command asks for the random text, as in step 3. Run it without `-v`: with
-that option it prints millions of lines.
+that option it prints millions of lines. With ptau-native the second command is:
+
+```bash
+ulimit -l unlimited
+./ptau-bls12-381-contribute/target/release/ptau-native powersoftau challenge contribute bls12381 challenge_MMMM response_MMMM_yourname --gpu
+```
 
 The hash of `challenge_MMMM` is the *Next Challenge Hash* of contribution `NNNN` (for the
 first contribution, the *First Contribution Hash* of the

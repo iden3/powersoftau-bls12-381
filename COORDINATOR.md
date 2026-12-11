@@ -37,6 +37,11 @@ Check that the upload is complete: its `b2sum` must be the one in the attestatio
 b2sum pot28_bls12381_MMMM.ptau
 ```
 
+The participant made the file with snarkjs or with
+[ptau-native](https://github.com/0xPolygonHermez/ptau-bls12-381-contribute). It is the same format and,
+with the same randomness, the same file: the steps below do not depend on the program, and they
+are always done with snarkjs.
+
 ### If a response file was sent
 
 Build the `.ptau` file from it. The import fails if the response does not carry the
@@ -105,15 +110,25 @@ they are the public transcript of the ceremony.
 
 ## Reference timings
 
-Measured with the `release/0.8.0` branch of snarkjs on a laptop with 12 cores (Apple M2
-Max), at small powers. The commands are linear in the number of points, so the column
-of the power of 28 is 1024 times the one of the power of 18. It is an estimate: nothing
-has been measured at that size yet.
+Measured at the size of this ceremony, a power of 28, on an Intel Core i9-14900K (32
+threads) with 62 GB of memory, an RTX 5090 and an NVMe disk. snarkjs is 0.8.0 on
+Node.js 26. One run per figure, except the estimates.
 
-| Command | Power 16 | Power 18 | Power 28 (estimate) |
-|-|-:|-:|-:|
-| `powersoftau contribute` | 85 s | 342 s | 4 days |
-| `powersoftau verify` | 2.6 s | 8.8 s | 2.5 hours |
-| `powersoftau export challenge` | 0.5 s | 1.1 s | 20 minutes |
-| `powersoftau challenge contribute` | 89 s | 347 s | 4 days |
-| `powersoftau import response` | 20 s | 77 s | 22 hours |
+| Command | Program | Time |
+|-|-|-:|
+| `powersoftau new` | snarkjs | 3 minutes |
+| `powersoftau contribute` | snarkjs | about 13 hours (estimate) |
+| `powersoftau contribute` | ptau-native with `--gpu` | 11 minutes |
+| `powersoftau contribute` | ptau-native | 2 h 51 min |
+| `powersoftau challenge contribute` | ptau-native with `--gpu` | 11 minutes |
+| `powersoftau challenge contribute` | ptau-native | 2 h 47 min |
+| `powersoftau import response` | snarkjs | about 4 hours (estimate) |
+| `powersoftau verify` | snarkjs | 34 minutes |
+
+The two estimates come from runs at a power of 20, where `powersoftau contribute` takes
+189 seconds and `powersoftau import response` 54 seconds, and assume that the time stays
+proportional to the number of points. They depend on the machine: a laptop is several
+times slower.
+
+So a round costs the coordinator 34 minutes of computing when the participant sends the
+`.ptau` file, and about 4 and a half hours when they send a response file.

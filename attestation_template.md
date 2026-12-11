@@ -10,9 +10,9 @@
 
 **Location:** [City, country (optional)]
 
-**Device:** [CPU, memory, operating system; the instance type if it was a cloud machine]
+**Device:** [CPU, memory, operating system; the GPU if the contribution ran on one; the instance type if it was a cloud machine]
 
-**Software:** [snarkjs version and git commit, Node.js version]
+**Software:** [snarkjs, with its version and the version of Node.js; or ptau-native, with its git commit and whether it ran with `--gpu`]
 
 **Entropy sources:** [Where the random text you typed came from]
 
