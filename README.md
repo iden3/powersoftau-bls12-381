@@ -46,13 +46,14 @@ _Contents:_
 
 ## Ceremony progress
 
-The file to contribute to is the one of the last row. **The next contribution is 0003.**
+The file to contribute to is the one of the last row. **The next contribution is 0004.**
 
 | ID | Participant | Public key | Attestation | File |
 |:-:|-|-|-|-|
 | 0000 | Initial file, no contribution | | [0000_initial](./0000_initial/README.md) | `pot28_bls12381_0000.ptau` |
 | 0001 | Jordi Baylina | [GPG 7480C80C1BE43112](https://github.com/jbaylina.gpg) | [0001_jordi](./0001_jordi/0001_jordi_attestation.md) | `pot28_bls12381_0001.ptau` |
 | 0002 | Ricard Borrell | [GPG 47C230E1BC729252](https://github.com/rickb80.gpg) | [0002_ricard_borrell](./0002_ricard_borrell/README.md) | `pot28_bls12381_0002.ptau` |
+| 0003 | Eduardo Antuña Díez | [SSH ED25519 yyJdhGVa](https://github.com/eduadiez.keys) | [0003_eduadiez](./0003_eduadiez/README.md) | `pot28_bls12381_0003.ptau` |
 
 The folder of each contribution has the attestation of its participant, the hashes of the
 contribution and the log of its verification.
