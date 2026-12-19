@@ -46,7 +46,7 @@ _Contents:_
 
 ## Ceremony progress
 
-The file to contribute to is the one of the last row. **The next contribution is 0011.**
+The file to contribute to is the one of the last row. **The next contribution is 0012.**
 
 | ID | Participant | Public key | Attestation | File |
 |:-:|-|-|-|-|
@@ -61,6 +61,7 @@ The file to contribute to is the one of the last row. **The next contribution is
 | 0008 | Xavier Pinsach | [SSH ED25519 p6UGvlaF](https://api.github.com/users/xavi-pinsach/ssh_signing_keys) | [0008_xavier_pinsach](./0008_xavier_pinsach/README.md) | `pot28_bls12381_0008.ptau` |
 | 0009 | David Rodríguez García | [SSH ED25519 QSBnwkjF](https://github.com/daveroga.keys) | [0009_daveroga](./0009_daveroga/README.md) | `pot28_bls12381_0009.ptau` |
 | 0010 | Vivian Plasencia | [SSH ED25519 kVd26gto](https://api.github.com/users/vplasencia/ssh_signing_keys) | [0010_vivian_plasencia](./0010_vivian_plasencia/README.md) | `pot28_bls12381_0010.ptau` |
+| 0011 | Mofi Taiwo | [SSH ED25519 qfcVgqzw](https://github.com/inphi.keys) | [0011_mofi_taiwo](./0011_mofi_taiwo/README.md) | `pot28_bls12381_0011.ptau` |
 
 
 The folder of each contribution has the attestation of its participant, the hashes of the
