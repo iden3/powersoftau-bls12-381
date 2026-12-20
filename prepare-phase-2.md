@@ -69,34 +69,20 @@ whichever program prepared the file, use it only after step 4.
 
 ## 4. Verify the prepared file
 
+With snarkjs 0.8.1 or later (`snarkjs --version | head -1`):
+
 ```bash
-NODE_OPTIONS=--max-old-space-size=64000 snarkjs powersoftau verify pot28_bls12381_NNNN_final.ptau -v 2>&1 | tee verify_final.log
+snarkjs powersoftau verify pot28_bls12381_NNNN_final.ptau -v 2>&1 | tee verify_final.log
 ```
 
 It must end with `[INFO]  snarkJS: Powers of Tau Ok!`. The list of contributions now ends
 with the beacon. For that contribution the command also prints the beacon value and its
 number of iterations.
 
-On a prepared file the verification also compares the new points with the points of the
-ceremony, and for that it holds each size in memory. At a power of 26 it used 100 GB, and
-at the size of this ceremony it needs about four times as much (estimate): it runs only on
-a machine with several hundred gigabytes of memory. Node.js also needs more memory of its
-own than its default, which is what `NODE_OPTIONS` sets, in megabytes. At a power of 26 it
-needs 4.6 GB, and without the option the command stops with
-`JavaScript heap out of memory`.
-
-### A first check
-
-ptau-native has a second program, `lagrange-check`, that makes the comparison of the new
-points in 2 GB of memory, in 42 minutes on a GPU and 3 h 19 min without:
-
-```bash
-./ptau-bls12-381-contribute/target/release/lagrange-check pot28_bls12381_NNNN_final.ptau --gpu
-```
-
-Without a GPU, leave `--gpu` out. It must end with `Lagrange sections ok`. It is a first
-check, to know soon whether the preparation went well: it does not verify the
-contributions, and it does not replace the verification of snarkjs.
+On a prepared file the verification also checks the new points against the points of the
+ceremony. At the size of this ceremony it takes 37 minutes and 6.5 GB of memory
+([timings](#resources)). Versions of snarkjs before 0.8.1 hold each size in memory for that
+check: at this size they need several hundred gigabytes of memory and about a day.
 
 ## 5. Truncate
 
@@ -130,21 +116,19 @@ time and work on hundreds of gigabytes. Run them inside `tmux` or `screen`, on a
 with many cores and with free disk for the input and the output of each step (about
 1.1 TB to hold the beacon file, the prepared file and the truncated ones together).
 
-The verification of the prepared file is the step that needs the most memory: about
-400 GB (estimate), against 14 GB for the preparation with ptau-native.
+The preparation with ptau-native needs 14 GB of memory, and the verification of the
+prepared file 6.5 GB.
 
 Measured at a power of 28 on an Intel Core i9-14900K (32 threads) with 62 GB of memory, an
-RTX 5090 and an NVMe disk. snarkjs is 0.8.0. One run per figure, except the estimate. The
-verification of the prepared file does not fit in that machine.
+RTX 5090 and an NVMe disk. One run per figure, except the estimate. snarkjs is 0.8.1 for
+the verifications and 0.8.0 for the estimate.
 
 | Step | Program | Time |
 |-|-|-:|
-| `powersoftau verify`, before the preparation | snarkjs | 34 minutes |
+| `powersoftau verify`, before the preparation | snarkjs | 8 minutes |
 | `powersoftau prepare phase2` | snarkjs | about 12 days (estimate) |
 | `powersoftau prepare phase2` | ptau-native with `--gpu` | 1 h 47 min |
-| `lagrange-check` | ptau-native with `--gpu` | 42 minutes |
-| `lagrange-check` | ptau-native | 3 h 19 min |
-| `powersoftau verify`, prepared file | snarkjs | not measured |
+| `powersoftau verify`, prepared file | snarkjs | 37 minutes |
 
 The estimate comes from a run at a power of 18, where the preparation with snarkjs takes
 679 seconds, and assumes that the time grows as the number of points times the power.
