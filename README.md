@@ -46,7 +46,7 @@ _Contents:_
 
 ## Ceremony progress
 
-The file to contribute to is the one of the last row. **The next contribution is 0013.**
+The file to contribute to is the one of the last row. **The next contribution is 0014.**
 
 | ID | Participant | Public key | Attestation | File |
 |:-:|-|-|-|-|
@@ -63,6 +63,7 @@ The file to contribute to is the one of the last row. **The next contribution is
 | 0010 | Vivian Plasencia | [SSH ED25519 kVd26gto](https://api.github.com/users/vplasencia/ssh_signing_keys) | [0010_vivian_plasencia](./0010_vivian_plasencia/README.md) | `pot28_bls12381_0010.ptau` |
 | 0011 | Mofi Taiwo | [SSH ED25519 qfcVgqzw](https://github.com/inphi.keys) | [0011_mofi_taiwo](./0011_mofi_taiwo/README.md) | `pot28_bls12381_0011.ptau` |
 | 0012 | Varun Doshi | [SSH ED25519 pPl8JxiA](https://github.com/varun-doshi.keys) | [0012_varun_doshi](./0012_varun_doshi/README.md) | `pot28_bls12381_0012.ptau` |
+| 0013 | wwared | [SSH ECDSA-P521 +g6UEhd3](https://github.com/wwared.keys) | [0013_wwared](./0013_wwared/README.md) | `pot28_bls12381_0013.ptau` |
 
 
 The folder of each contribution has the attestation of its participant, the hashes of the
