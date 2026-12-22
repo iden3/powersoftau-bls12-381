@@ -18,7 +18,7 @@
 
 **Time taken:** 5 h 15 min 21 s
 
-**Side channel defences:** My own machine, disk encryption on, no swap in use just before the run, restarted about 10 minutes after it finished.
+**Side channel defences:** My own machine, disk encryption on, and restarted about 10 minutes after it finished.
 
 ## Input file
 
