@@ -46,7 +46,7 @@ _Contents:_
 
 ## Ceremony progress
 
-The file to contribute to is the one of the last row. **The next contribution is 0023.**
+The file to contribute to is the one of the last row. **The next contribution is 0024.**
 
 | ID | Participant | Public key | Attestation | File |
 |:-:|-|-|-|-|
@@ -74,6 +74,7 @@ The file to contribute to is the one of the last row. **The next contribution is
 | 0021 | teddav | [SSH ED25519 NgBzyPuU](https://github.com/teddav.keys) | [0021_teddav](./0021_teddav/README.md) | `pot28_bls12381_0021.ptau` |
 | 0022 | pardis-toolabi | [SSH RSA DGStklLr](https://api.github.com/users/pardis-toolabi/ssh_signing_keys) | [0022_pardis-toolabi](./0022_pardis-toolabi/README.md) | `pot28_bls12381_0022.ptau` |
 | 0023 | Rick Dudley | [SSH ECDSA-P384 CB+DP7Ml](https://github.com/afdudley.keys) | [0023_afdudley](./0023_afdudley/README.md) | `pot28_bls12381_0023.ptau` |
+| 0024 | auryn-macmillan | [SSH ED25519 KOfiv2ae](https://github.com/auryn-macmillan.keys) | [0024_auryn-macmillan](./0024_auryn-macmillan/README.md) | `pot28_bls12381_0024.ptau` |
 
 The folder of each contribution has the attestation of its participant, the hashes of the
 contribution and the log of its verification.
